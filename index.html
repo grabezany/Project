@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effects of Social Media</title>
+<style>
+:root{--bg:#0a0a0a;--ink:#262626;--mute:#737373;--line:#efefef;--blue:#0095f6;--red:#ed4956;--ease:.5s cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:fill .25s,stroke .25s,transform .25s}
+
+/* ---------- Stage + phone frame ---------- */
+#wrap{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:24px;transform-origin:center}
+.phone{width:480px;height:850px;padding:12px;background:#151515;border-radius:40px;box-shadow:0 0 0 2px #2c2c2c,0 30px 90px #000;position:relative}
+.screen{width:100%;height:100%;border-radius:30px;overflow:hidden;position:relative;background:#fff}
+
+/* ---------- Swiping hand ---------- */
+#hand{position:absolute;left:50%;top:60%;width:90px;height:90px;margin-left:-45px;z-index:20;pointer-events:none;opacity:0;font-size:72px;line-height:90px;text-align:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#hand.up{animation:swipeUp .85s ease-out}
+#hand.down{top:30%;animation:swipeDown .85s ease-out}
+@keyframes swipeUp{0%{opacity:0;transform:translateY(70px) scale(1.1)}15%{opacity:1;transform:translateY(50px) scale(.95)}75%{opacity:1;transform:translateY(-160px) scale(.95)}100%{opacity:0;transform:translateY(-180px) scale(1.05)}}
+@keyframes swipeDown{0%{opacity:0;transform:translateY(-70px) scale(1.1)}15%{opacity:1;transform:translateY(-50px) scale(.95)}75%{opacity:1;transform:translateY(160px) scale(.95)}100%{opacity:0;transform:translateY(180px) scale(1.05)}}
+
+/* ---------- Login ---------- */
+#login{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:44px;text-align:center;transition:opacity var(--ease),transform var(--ease)}
+#login.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.logo{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-weight:700;line-height:1.05}
+#login .logo{font-size:52px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+#login input{width:100%;padding:15px 14px;font:inherit;font-size:18px;border:1px solid #dbdbdb;border-radius:10px;background:#fafafa}
+.btn{width:100%;padding:14px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:18px}
+.fine{color:var(--mute);font-size:16px}
+
+/* ---------- App (top bar, feed, nav) ---------- */
+#app{position:absolute;inset:0;display:flex;flex-direction:column;transition:filter var(--ease)}
+#app.locked{filter:blur(7px);pointer-events:none}
+#top,#bot{height:60px;display:flex;align-items:center;padding:0 16px;flex:none;background:#fff}
+#top{justify-content:space-between;border-bottom:1px solid var(--line);position:relative}
+#top .logo{font-size:30px}
+.icons{display:flex;gap:18px;align-items:center}
+#bell{position:relative;display:flex}
+#bell.shake{animation:shake .4s}
+@keyframes shake{20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+#badge{position:absolute;top:-8px;right:-12px;min-width:26px;padding:1px 7px;border-radius:13px;background:var(--red);color:#fff;font-size:14px;font-weight:700;text-align:center;opacity:0;transform:scale(.4);transition:.25s}
+#badge.on{opacity:1;transform:scale(1)}
+.pop-n{position:absolute;right:48px;top:50px;color:var(--red);font-weight:800;font-size:22px;animation:floatup 1s forwards;pointer-events:none;z-index:3}
+@keyframes floatup{to{transform:translateY(-34px);opacity:0}}
+#bot{justify-content:space-around;border-top:1px solid var(--line)}
+.me{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f09433,#bc1888)}
+#feed{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;background:#fff}
+#feed::-webkit-scrollbar{display:none}
+#spacer{height:420px}
+
+/* ---------- Posts ---------- */
+.post{border-bottom:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 16px;font-weight:600}
+.av{width:38px;height:38px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
+.av::after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:#ddd;border:2px solid #fff}
+.vf{width:20px;height:20px;fill:var(--blue);stroke:#fff;margin-left:-4px}
+.sub{margin-left:auto;color:var(--mute);font-weight:400;font-size:15px}
+.art{height:290px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:84px;text-align:center}
+.card{padding:34px 28px;min-height:170px;display:flex;align-items:center;font-size:26px;font-weight:800;color:#fff;line-height:1.2}
+.acts{display:flex;gap:16px;padding:12px 16px 6px}
+.acts .sp{margin-left:auto}
+.liked .lk{fill:var(--red);stroke:var(--red);transform:scale(1.2)}
+.txt{padding:0 16px 8px;line-height:1.4}
+.cm{padding:0 16px 16px;line-height:1.4}.cm p{margin-top:5px}
+.pop{animation:slidein .6s both}
+@keyframes slidein{from{opacity:0;transform:translateY(40px)}}
+
+/* Filter post: glam layer crossfades into dull "reality" layer */
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s}
+.glam{background:linear-gradient(180deg,#ff9a56 0%,#ff5e8a 46%,#25a6c9 47%,#0b5f86 100%)}
+.dull{background:linear-gradient(180deg,#b9b4ac 0%,#a9a6a0 46%,#7f9298 47%,#5f7077 100%);opacity:0;font-size:60px}
+.dull small,.glam small{font-size:17px;font-weight:600;margin-top:8px}
+#glam-art{filter:saturate(1.7) contrast(1.2) brightness(1.12);transition:filter 1s;cursor:pointer}
+.real #glam-art{filter:none}.real .dull{opacity:1}.real .glam{opacity:0}
+.fadein{animation:fi .8s}@keyframes fi{from{opacity:0}}
+
+/* ---------- Overlays ---------- */
+#lock{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity var(--ease)}
+#lock.on{opacity:1;pointer-events:auto}
+.modal{width:410px;background:#fff;border-radius:22px;padding:28px 26px;text-align:center;transform:scale(.9);transition:transform var(--ease);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lock.on .modal{transform:scale(1)}
+.modal h2{font-size:26px;margin:6px 0}
+#clock{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--red);margin:8px 0 14px}
+.stat{display:flex;gap:14px;text-align:left;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.3}
+.stat b{font-size:26px;min-width:100px;color:var(--ink)}
+.modal .btn{margin-top:14px;background:#efefef;color:var(--ink)}
+#settings{position:absolute;inset:0;z-index:8;background:#fff;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:scale(.97);transition:opacity var(--ease),transform var(--ease)}
+#settings.on{opacity:1;transform:none;pointer-events:auto}
+#settings h3{padding:18px 20px;font-size:22px;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;padding:17px 20px;font-size:18px;border-bottom:1px solid var(--line)}
+.row span:last-child{color:#bbb}
+#logout{margin:auto 20px 30px;padding:15px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:20px}
+#fade{position:absolute;inset:0;z-index:9;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:44px;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.4s}
+#fade.on{opacity:1;pointer-events:auto}
+#fade h1{font-size:34px;line-height:1.2}#fade p{font-size:19px;color:#bbb;line-height:1.5}
+#fade .btn{width:auto;padding:13px 30px;background:#fff;color:#000}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+.layer{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35);background-size:cover;background-position:center;font-size:84px;text-align:center}
+.fart{cursor:pointer}.fart .layer small{font-size:17px;font-weight:600;margin-top:8px;padding:0 20px}
+.real .ly-a{opacity:0}
+#err{display:none;position:fixed;left:20px;right:20px;top:20px;z-index:99;padding:18px;background:#3b0d0d;color:#ffb4b4;border:1px solid #a33;border-radius:12px;font-family:monospace;font-size:16px}
+</style>
+</head>
+<body>
+
+<!-- Inline SVG icon sprite: works offline -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+<symbol id="comment" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4"/></symbol>
+</defs></svg>
+
+<div id="wrap">
+  <div class="phone">
+    <div class="screen" id="screen">
+
+      <!-- Step 1: login / title screen -->
+      <div id="login">
+        <div class="logo" id="loginTitle"></div>
+        <p class="fine" id="loginTag"></p>
+        <input readonly id="loginUser">
+        <input readonly type="password" value="••••••••••">
+        <button class="btn" id="loginBtn">Log In</button>
+        <p class="fine">Forgot password?</p>
+      </div>
+
+      <!-- Main app -->
+      <div id="app">
+        <div id="top">
+          <span class="logo" id="topTitle"></span>
+          <div class="icons">
+            <span id="bell"><svg class="i"><use href="#bell"/></svg><span id="badge">0</span></span>
+            <svg class="i"><use href="#share"/></svg>
+          </div>
+        </div>
+        <div id="feed"></div>
+        <div id="bot">
+          <svg class="i"><use href="#home"/></svg><svg class="i"><use href="#search"/></svg>
+          <svg class="i"><use href="#bell"/></svg><span class="me"></span>
+        </div>
+      </div>
+
+      <!-- Step 6: lockout modal -->
+      <div id="lock"><div class="modal">
+        <svg class="i" style="width:46px;height:46px;color:var(--red)"><use href="#bell"/></svg>
+        <h2 id="lockTitle"></h2>
+        <p class="fine" id="lockSub"></p>
+        <div id="clock">0:00:00</div>
+        <div id="lockStats"></div>
+        <button class="btn" tabindex="-1">Close App</button>
+      </div></div>
+
+      <!-- Step 7: settings -->
+      <div id="settings">
+        <h3 id="setTitle"></h3>
+        <div id="rows"></div>
+        <button id="logout"></button>
+      </div>
+
+      <!-- Final fade-to-black -->
+      <div id="fade">
+        <h1 id="endTitle"></h1><p id="endText"></p>
+        <button class="btn" id="restart">Restart Presentation</button>
+      </div>
+
+      <!-- Swipe hand: plays on every step change -->
+      <div id="hand"></div>
+    </div>
+  </div>
+</div>
+
+<!--
+=====================================================================
+  YOUR PRESENTATION = the JSON below. Edit it, reorder it, add to it.
+  JSON rules: double quotes only, no comments, no trailing commas.
+  If you break it, the page shows the exact error.
+
+  Slide types (each is one "chapter", in the order listed):
+    login          title, tagline, user
+    post           user, verified, tag, image, emoji, bg, likes, caption, comments
+    notifications  same as post + increments [..], tickMs  (badge ticks up live)
+    filter         image, realImage, filter, emoji/overlay, realEmoji/realOverlay,
+                   likes/realLikes, caption/realCaption   (2 steps: filtered -> reality)
+    algorithm      same as post + injected [{user,text,bg,image}]  (2 steps: like -> inject)
+    lockout        title, sub, startSeconds, stats [[big, text],..]
+    settings       title, rows [..], logoutLabel
+    end            title, text, restartLabel
+  Any slide can have "chapter": "name shown under the phone".
+  "image" can be a web URL, a file next to this one ("images/pic.jpg"),
+  or a base64 data: URI. Leave it "" to use the gradient "bg" + "emoji".
+  You can add as many post/filter/algorithm/notifications slides as you want.
+  Text may include simple HTML such as <b>bold</b>.
+=====================================================================
+-->
+<script type="application/json" id="deck">
+{
+  "slides": [
+    { "type": "login", "chapter": "Login",
+      "title": "Effects of Social Media", "tagline": "Log in to see what is behind the scroll",
+      "user": "@effects_of_social_media" },
+
+    { "type": "post", "chapter": "Positive effects",
+      "user": "the_world", "verified": true, "tag": "Sponsored by humans",
+      "image": "", "emoji": "🌍💬", "bg": "linear-gradient(135deg,#00c6ff,#7b2ff7)",
+      "likes": "4,218,306 likes",
+      "caption": "Friends, families and strangers connected across hundereds of countries every day.",
+      "comments": [
+        ["", "Millions of people are connected every day on social media, and it can be a useful tool for people all around the world to communicate in a quick and efficient manner, However there are many downsides to social media."]
+      ] },
+
+    {
+      "type": "post", "chapter": "Positive Effects 2",
+      "user": "ConnectZaWorldo", "verified": false, "tag": "just now",
+      "image": "images/connectWorld.jpg", "emoji": "", "bg": "linear-gradient(135deg, #ffffff, #ffffff)",
+      "likes": "6,300 likes",
+      "caption": "Millions of people every single day are connected through social media",
+      "comments": [["", "Six Seven"]]
+    },
+
+    { "type": "notifications", "chapter": "Dopamine",
+      "user": "your_brain", "tag": "Just now",
+      "image": "", "emoji": "🔔 ∞", "bg": "linear-gradient(135deg,#f953c6,#b91d73)",
+      "likes": "1 new like… 5 new likes… 42… 199…",
+      "caption": "Every like, ping and swipe is a tiny reward. Because rewards are unpredictable, we keep checking constantly every day. These kinds of user interface features, called Dark Patterns, are what keep users hooked, making them constantly want to keep checking their phones over and over again. More examples of dark patterns include: The slot machine efffect, Complex Privacy Settings / Default Data Sharing, Purposeful obstruction of certain tools, Duisgised ads that trick you into going directly to an advertisers page, Interactions quantified as currency, and so much more.",
+      "comments": "",
+      "increments": [1, 5, 42, 199, 3, 17, 88, 250], "tickMs": 650 },
+
+    { "type": "filter", "chapter": "Comparison",
+      "user": "living_my_best_life", "tag": "Bali",
+      "image": "", "realImage": "",
+      "filter": "saturate(1.7) contrast(1.2) brightness(1.12)",
+      "emoji": "🏝️✨", "overlay": "Perfect. Every. Day.",
+      "realEmoji": "🏝️", "realOverlay": "Take 47 of 52. Plus 14 other tourists.",
+      "likes": "98,421 likes", "realLikes": "1 photo. 3 apps. 40 minutes of editing.",
+      "caption": "Waking up like this 🌅 #blessed #nofilter",
+      "realCaption": "People on social media often go extreme lengths or put on a fake version of themselves for likes on social media." },
+
+    { "type": "algorithm", "chapter": "Algorithms",
+      "user": "pg13", "tag": "Suggested for you",
+      "image": "images/PG13.jpeg", "emoji": "", "bg": "linear-gradient(135deg,#ffd200,#f7971e)",
+      "likes": "12,904 likes",
+      "caption": "Complex algorithms are built to fine tune your feed to what you specifically like. When people constantly see things that they like they are more inclined to keep scrolling more and keep using the app more. This combined with constant scrolling with no cue to your brain to stop is the main reason people constantly keep scrolling.",
+      "injected": [
+        { "user": "jtatum0", "text": "", "bg": "#f08c00", "image": "images/Tatumvp.jpeg" },
+        { "user": "tmaxey", "text": "", "bg": "#e8590c", "image": "images/Tmaxey.jpeg" },
+        { "user": "LukaD", "text": "", "bg": "#a61e4d", "image": "images/Doncic.jpeg" }
+      ] },
+
+    { "type": "lockout", "chapter": "Screen time",
+      "title": "Daily limit reached", "sub": "You have spent today's limit on this app.",
+      "startSeconds": 20537,
+      "stats": [
+        ["4.8 hrs", "Average daily social media time for U.S. teens"],
+        ["47 sec", "Average time on one screen before switching"],
+        ["10 mins - 90+ mins", "Scrolling before bed can offset the normal time you would go to sleep, ranging from 10 minutes to 90+ minutes."]
+      ] },
+
+    { "type": "settings", "chapter": "Settings",
+      "title": "Settings and activity",
+      "rows": ["Notifications", "Time spent", "Privacy", "Close Friends", "Supervision", "Help"],
+      "logoutLabel": "Log Out" },
+
+    { "type": "end", "chapter": "Takeaway",
+      "title": "Conclusion",
+      "text": "While social media can connect us, it can also consume us at the same time, especially when apps are specifically designed to hook us onto them. The difference is whether we use it on purpose, or let it use us.",
+      "restartLabel": "Done" }
+  ]
+}
+</script>
+
+<div id="err"></div>
+
+<script>
+/* ===== Engine: reads the JSON above. You shouldn't need to edit below this line. ===== */
+const $ = s => document.querySelector(s), feed = $('#feed');
+const ic = (n, c = '') => `<svg class="i ${c}"><use href="#${n}"/></svg>`;
+let deck;
+try { deck = JSON.parse($('#deck').textContent); if (!Array.isArray(deck.slides) || !deck.slides.length) throw new Error('"slides" must be a non-empty array'); }
+catch (e) { $('#err').style.display = 'block'; $('#err').innerHTML = '<b>Your deck JSON has an error:</b><br>' + e.message; throw e; }
+const SL = deck.slides, FEED = ['post', 'notifications', 'filter', 'algorithm'];
+const first = t => SL.findIndex(s => s.type === t);
+const IMGS = [], im = src => IMGS.push(src) - 1;
+const bgOr = (src, fallback) => `style="background:${fallback}" ${src ? `data-im="${im(src)}"` : ''}`;
+const acts = () => `<div class="acts">${ic('heart', 'lk')}${ic('comment')}${ic('share')}<span class="sp">${ic('bookmark')}</span></div>`;
+
+function shell(id, p, body, likes, caption) {
+  return `<article class="post" id="${id}"><div class="ph"><div class="av"></div><span>${p.user || ''}</span>${p.verified ? ic('check', 'vf') : ''}<span class="sub">${p.tag || ''}</span></div>${body}${acts()}
+  <div class="txt"><b class="lk-n">${likes || ''}</b><br><b>${p.user || ''}</b> <span class="cap">${caption || ''}</span></div>
+  ${p.comments ? '<div class="cm">' + p.comments.map(c => `<p><b>${c[0]}</b> ${c[1]}</p>`).join('') + '</div>' : ''}</article>`;
+}
+const art = p => `<div class="art" ${bgOr(p.image, p.bg || 'linear-gradient(135deg,#667eea,#764ba2)')}>${p.image ? '' : p.emoji || ''}</div>`;
+const filterArt = p => `<div class="art fart" title="Click to remove the filter">
+  <div class="layer ly-b" ${bgOr(p.realImage || p.image, 'linear-gradient(180deg,#b9b4ac 0%,#a9a6a0 46%,#7f9298 47%,#5f7077 100%)')}>${p.realImage || p.image ? '' : p.realEmoji || ''}<small>${p.realOverlay || ''}</small></div>
+  <div class="layer ly-a" style="filter:${p.filter || 'saturate(1.7) contrast(1.2) brightness(1.12)'};${p.image ? '' : 'background:linear-gradient(180deg,#ff9a56 0%,#ff5e8a 46%,#25a6c9 47%,#0b5f86 100%)'}" ${p.image ? `data-im="${im(p.image)}"` : ''}>${p.image ? '' : p.emoji || ''}<small>${p.overlay || ''}</small></div></div>`;
+
+/* ---- build the page from the deck ---- */
+const L = SL[first('login')] || {}, K = SL[first('lockout')], ST = SL[first('settings')], E = SL[first('end')];
+$('#loginTitle').textContent = $('#topTitle').textContent = L.title || 'Social Media';
+$('#loginTag').textContent = L.tagline || ''; $('#loginUser').value = L.user || '';
+if (K) { $('#lockTitle').textContent = K.title; $('#lockSub').textContent = K.sub || ''; $('#lockStats').innerHTML = (K.stats || []).map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join(''); }
+if (ST) { $('#setTitle').textContent = ST.title || 'Settings'; $('#rows').innerHTML = (ST.rows || []).map(r => `<div class="row"><span>${r}</span><span>›</span></div>`).join(''); $('#logout').textContent = ST.logoutLabel || 'Log Out'; }
+if (E) { $('#endTitle').textContent = E.title; $('#endText').textContent = E.text || ''; $('#restart').textContent = E.restartLabel || 'Restart Presentation'; }
+
+feed.innerHTML = SL.map((p, i) => {
+  if (p.type === 'filter') return shell('s' + i, p, filterArt(p), p.likes, p.caption);
+  if (FEED.includes(p.type)) return shell('s' + i, p, art(p), p.likes, p.caption);
+  return '';
+}).join('') + '<div id="spacer"></div>';
+document.querySelectorAll('[data-im]').forEach(e => { e.style.backgroundImage = `url("${IMGS[e.dataset.im]}")`; e.style.backgroundSize = 'cover'; e.style.backgroundPosition = 'center'; });
+
+/* steps: filter + algorithm slides take 2 presses, everything else 1 */
+const STEPS = [];
+SL.forEach((s, i) => { for (let k = 0; k < (s.type === 'filter' || s.type === 'algorithm' ? 2 : 1); k++) STEPS.push({ i, k }); });
+const LAST = STEPS.length - 1;
+const el = i => document.getElementById('s' + i);
+function scrollToEl(e, end) { const t = end ? e.offsetTop + e.offsetHeight - feed.clientHeight + 12 : e.offsetTop; feed.scrollTo({ top: Math.max(0, t), behavior: 'smooth' }); }
+
+/* ---- state ---- */
+let S = 0, tick = null, count = 0, clockT = null;
+const inj = {}; // per-algorithm-slide injection state
+const firstNotif = first('notifications');
+function setBadge(n, inc) {
+  const b = $('#badge'), bell = $('#bell');
+  b.textContent = n > 999 ? '999+' : n; b.classList.toggle('on', n > 0);
+  if (!inc) return;
+  bell.classList.remove('shake'); void bell.offsetWidth; bell.classList.add('shake');
+  const p = document.createElement('span'); p.className = 'pop-n'; p.textContent = '+' + inc;
+  $('#top').appendChild(p); setTimeout(() => p.remove(), 1000);
+}
+const stopTick = () => { clearInterval(tick); tick = null; };
+
+function render() {
+  const { i: ci, k: ck } = STEPS[S], cur = SL[ci];
+  const done = (i, sub) => ci > i || (ci === i && ck >= sub);
+
+  // login hides once we move past it
+  $('#login').classList.toggle('hide', first('login') < 0 || ci > first('login'));
+
+  // feed slides: scroll to the active post
+  if (FEED.includes(cur.type)) scrollToEl(el(ci)); else if (ci === 0) feed.scrollTo({ top: 0 });
+
+  // notifications: live ticking badge
+  if (cur.type === 'notifications') {
+    if (!tick) { let n = 0; const inc = cur.increments || [1, 5, 42, 199]; tick = setInterval(() => { const v = inc[n++ % inc.length]; count += v; setBadge(count, v); }, cur.tickMs || 650); }
+  } else stopTick();
+  if (firstNotif >= 0 && ci < firstNotif && count) { count = 0; setBadge(0); }
+
+  SL.forEach((s, i) => {
+    // filter: strip filter + swap caption/likes after step 2
+    if (s.type === 'filter') {
+      const real = done(i, 1), a = el(i);
+      a.classList.toggle('real', real);
+      a.querySelector('.cap').innerHTML = (real && s.realCaption) || s.caption || '';
+      a.querySelector('.lk-n').innerHTML = (real && s.realLikes) || s.likes || '';
+    }
+    // algorithm: like -> inject extreme posts
+    if (s.type === 'algorithm') {
+      const st = inj[i] || (inj[i] = { on: false, t: [] }), a = el(i), liked = done(i, 1);
+      a.classList.toggle('liked', liked);
+      if (liked && !st.on) {
+        st.on = true;
+        (s.injected || []).forEach((x, n, arr) => st.t.push(setTimeout(() => {
+          const body = x.image ? `<div class="art" style="height:200px"></div>` : `<div class="card" style="background:${x.bg || '#444'}">${x.text || ''}</div>`;
+          const node = document.createElement('article'); node.className = 'post pop inj-' + i;
+          node.innerHTML = `<div class="ph"><div class="av"></div><span>${x.user}</span><span class="sub">Suggested for you</span></div>${body}${acts()}${x.image && x.text ? `<div class="txt">${x.text}</div>` : ''}`;
+          if (x.image) { const d = node.querySelector('.art'); d.style.backgroundImage = `url("${x.image}")`; d.style.backgroundSize = 'cover'; d.style.backgroundPosition = 'center'; }
+          const prev = document.querySelectorAll('.inj-' + i); (prev.length ? prev[prev.length - 1] : a).after(node);
+          if (SL[STEPS[S].i] === s && n === arr.length - 1) scrollToEl(node, true);
+        }, 500 + n * 800)));
+      }
+      if (!liked && st.on) { st.on = false; st.t.forEach(clearTimeout); st.t = []; document.querySelectorAll('.inj-' + i).forEach(n => n.remove()); }
+    }
+  });
+
+  // lockout: blur + disable the feed, show modal and live timer
+  const locked = cur.type === 'lockout';
+  $('#app').classList.toggle('locked', locked); $('#lock').classList.toggle('on', locked);
+  if (locked && !clockT) {
+    let t = cur.startSeconds || 0; const draw = () => { $('#clock').textContent = Math.floor(t / 3600) + ':' + String(Math.floor(t % 3600 / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+    draw(); clockT = setInterval(() => { t++; draw(); }, 1000);
+  } else if (!locked) { clearInterval(clockT); clockT = null; }
+
+  // settings stays up once reached; end fades to black
+  $('#settings').classList.toggle('on', first('settings') >= 0 && ci >= first('settings'));
+  $('#fade').classList.toggle('on', cur.type === 'end');
+}
+function swipe(dir) { const h = $('#hand'); h.className = ''; void h.offsetWidth; h.className = dir; }
+const go = n => { n = Math.max(0, Math.min(LAST, n)); if (n !== S) { const dir = n > S ? 'up' : 'down'; S = n; render(); swipe(dir); } };
+
+/* ---- controls (keyboard / clicker) ---- */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(S + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(S - 1); }
+});
+$('#loginBtn').onclick = () => go(S + 1);
+$('#logout').onclick = () => go(S + 1);
+$('#restart').onclick = () => go(0);
+SL.forEach((s, i) => {                                   // click image / tap heart = advance sub-step
+  if (s.type === 'filter') el(i).querySelector('.fart').onclick = () => { if (STEPS[S].i === i && STEPS[S].k === 0) go(S + 1); };
+  if (s.type === 'algorithm') el(i).querySelector('.lk').onclick = () => { if (STEPS[S].i === i && STEPS[S].k === 0) go(S + 1); };
+});
+document.querySelectorAll('button').forEach(b => b.addEventListener('keydown', e => { if (e.key === ' ') e.preventDefault(); }));
+
+/* ---- scale phone to fit any screen / projector ---- */
+function fit() { $('#wrap').style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 540, innerHeight / 890, 1.5)})`; }
+addEventListener('resize', fit); fit(); render();
+</script>
+</body>
+</html>
